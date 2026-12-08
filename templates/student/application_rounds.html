@@ -1,0 +1,84 @@
+{% extends 'StudentHome.html' %}
+{% load static %}
+
+{% block content %}
+{% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+ {% endif %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-12">
+            <h2>Application Rounds for {{ application.job.name }}</h2>
+            <p><strong>Role:</strong> {{ application.job.role }}</p>
+            <p><strong>Application Status:</strong> <span class="badge bg-info">{{ application.status }}</span></p>
+            <!-- <p><strong>Applied On:</strong> {{ application.applied_date|date:"d M Y" }}</p> -->
+
+            {% if round_statuses %}
+            <div class="table-responsive mt-4">
+                <table class="table table-bordered table-striped">
+                    <thead>
+                        <tr>
+                            <th>Round No</th>
+                            <th>Round Title</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                            <!-- <th>Attended</th> -->
+                            <th>Scheduled Date</th>
+                            <!-- <th>Comments</th> -->
+                            <!-- <th>Updated At</th> -->
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for round_status in round_statuses %}
+                        <tr>
+                            <td>{{ round_status.job_round.round_no }}</td>
+                            <td>{{ round_status.job_round.title|default:"" }}</td>
+                            <td>{{ round_status.job_round.description|default:"" }}</td>
+                            <td>
+                                {% if round_status.status == 'pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% elif round_status.status == 'passed' %}
+                                    <span class="badge bg-success">Passed</span>
+                                {% elif round_status.status == 'failed' %}
+                                    <span class="badge bg-danger">Failed</span>
+                                {% elif round_status.status == 'scheduled' %}
+                                    <span class="badge bg-info">Scheduled</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">{{ round_status.status|title }}</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if round_status.job_round.scheduled_date %}
+                                    {{ round_status.job_round.scheduled_date|date:"Y-m-d" }}
+                                {% else %}
+                                    Not Scheduled
+                                {% endif %}
+                            </td>
+                            <!-- <td>{{ round_status.comments|default:"" }}</td> -->
+                            <!-- <td>{{ round_status.updated_at|date:"Y-m-d" }}</td> -->
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="alert alert-info mt-4">
+                <h5>No round information available yet.</h5>
+                <p>The rounds for this job have not been set up or your application is still being processed.</p>
+            </div>
+            {% endif %}
+
+            <div class="mt-4">
+                <a href="{% url 'StudentApplications' %}" class="btn btn-secondary">Back to Applications</a>
+                <a href="{% url 'StudentJobList' %}" class="btn btn-primary">Browse More Jobs</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

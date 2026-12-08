@@ -1,0 +1,151 @@
+{% extends 'StudentHome.html' %}
+{% load static %}
+{% load custom_tags %}
+
+{% block title %}Student-Placements{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4 ms-3">My Placements</h2>
+
+{% if placements %}
+
+<div class="row ms-3 {% if placements|length == 1 %}justify-content-center{% endif %}">
+
+    {% for p in placements %}
+    <div class="col-md-4 mb-4">
+
+        <div class="card shadow-sm border-0 h-100" style="background-color: antiquewhite;box-shadow: 0 10 10px rgba(0,0,0,0.1);">
+
+            <div class="card-body">
+
+                <h5 class="card-title">
+                    {{ p.company_name }}
+                </h5>
+
+                <h6 class="text-muted">
+                    {{ p.job.name }} - {{ p.job.role }}
+                </h6>
+
+                <h6 class="text-muted">
+                    {{ p.job.location}}
+                </h6>
+
+                <hr>
+
+                <p class="mb-1">
+                    <strong>Status:</strong>
+                    <span class="badge bg-success">PLACED</span>
+                </p>
+
+                <p class="mb-1">
+                    <strong>Package:</strong>
+                    {{ p.package|default:"Not disclosed" }}
+                </p>
+
+                <p class="mb-1">
+                    <strong>Placed On:</strong>
+                    {{ p.placement_date|date:"d M Y" }}
+                </p>
+
+                <p class="mb-0 text-muted">
+                    Click below to view interview rounds
+                </p>
+
+            </div>
+
+            <div class="card-footer bg-white border-0">
+
+                <button class="btn btn-sm btn-outline-primary w-100"
+                        data-bs-toggle="modal"
+                        data-bs-target="#placementModal{{ p.placement_id }}">
+                    View Details
+                </button>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal fade" id="placementModal{{ p.placement_id }}" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+
+                <div class="modal-header">
+                    <h5 class="modal-title">
+                        {{ p.company_name }} - Details
+                    </h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+
+                <div class="modal-body">
+
+                    <p><strong>Job:</strong> {{ p.job.name }}</p>
+                    <p><strong>Role:</strong> {{ p.job.role }}</p>
+                    <p><strong>Package:</strong>{{ p.package|default:"Not disclosed" }}</p>
+                    <hr>
+
+                    <h6>Interview Rounds</h6>
+
+                {% with rounds=placement_rounds|get_item:p.placement_id %}
+                {% if rounds %}
+                
+                {% for r in rounds %}
+                <div class="border rounded p-2 mb-2">
+                
+                    <strong>
+                        Round {{ r.job_round.round_no }} - {{ r.job_round.title }}
+                    </strong>
+                
+                    {% if r.status == "passed" %}
+                    <span class="badge bg-success float-end">Passed</span>
+                    {% elif r.status == "failed" %}
+                    <span class="badge bg-danger float-end">Failed</span>
+                    {% else %}
+                    <span class="badge bg-warning float-end">Pending</span>
+                    {% endif %}
+                
+                    <p class="mb-1 text-muted">
+                        {{ r.job_round.description }}
+                    </p>
+                
+                    {% if r.comments %}
+                    <small class="text-muted">
+                        {{ r.comments }}
+                    </small>
+                    {% endif %}
+                
+                </div>
+                {% endfor %}
+                
+                {% else %}
+                <p class="text-muted">No round details available</p>
+                {% endif %}
+                {% endwith %}
+
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+<div class="alert alert-info">
+    <h5>No placements yet</h5>
+    <p>You will see your placements here once you are selected.</p>
+</div>
+
+{% endif %}
+
+{% endblock %}
+

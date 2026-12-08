@@ -1,0 +1,160 @@
+{% extends 'loginlayout.html' %}
+{% load static %}
+
+{% block title %}Student Login{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+         background: linear-gradient(135deg, #818992, #57678a, #2c3a64);
+   }
+
+    .login-wrapper {
+        min-height: 90vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .login-card {
+        background-color: #d1d5db;
+        padding: 35px;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 420px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .login-title {
+        color: #1c2a58;
+        font-weight: 600;
+        margin-bottom: 5px;
+    }
+
+    .form-label {
+        color: #162528;
+        font-weight: 500;
+    }
+
+    .form-check-label {
+        color: #162528;
+        font-size: 14px;
+    }
+
+    .btn-login {
+        background-color: #0d6efd;
+        border: none;
+        font-weight: 500;
+    }
+
+    .btn-login:hover {
+        background-color: #0b5ed7;
+    }
+
+    .login-links a {
+        color: #4f5257;
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+    .login-links a:hover {
+        color: #3d3a3a;
+        text-decoration: underline;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="login-wrapper">
+    <div class="login-card">
+
+        <!-- Title -->
+        <div class="text-center mb-4">
+            <h3 class="login-title">Student Login</h3>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label d-block fw-semibold">Login As</label>
+
+            <div class="form-check form-check-inline">
+                <input class="form-check-input"
+                    type="radio"
+                    name="login_type"
+                    id="studentRadio"
+                    value="student"
+                    onclick="handleLoginRedirect(this.value)" checked>
+                <label class="form-check-label" for="studentRadio">
+                    Student
+                </label>
+            </div>
+
+            <div class="form-check form-check-inline">
+                <input class="form-check-input"
+                    type="radio"
+                    name="login_type"
+                    id="adminRadio"
+                    value="admin"
+                    onclick="handleLoginRedirect(this.value)">
+                <label class="form-check-label" for="adminRadio">
+                    Admin
+                </label>
+            </div>
+        </div>
+
+        <!-- Login Form -->
+        <form method="post" action="{% url 'Login' %}">
+            {% csrf_token %}
+            <input type="hidden" name="user_type" value="student">
+            <div class="mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" placeholder="Username" required>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Password" required>
+            </div>
+
+            <!-- <div class="mb-3 form-check">
+                <input type="checkbox" class="form-check-input" id="rememberMe">
+                <label class="form-check-label" for="rememberMe">Remember me</label>
+            </div> -->
+
+            <div class="d-grid mb-3">
+                <button type="submit" class="btn btn-login text-white">
+                    Login
+                </button>
+            </div>
+        </form>
+
+         {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+        
+        <!-- Links -->
+        <div class="login-links d-flex justify-content-between text-dark">
+            <a href="{% url 'ForgotPassword' 'student' %}">Forgot Password?</a>
+            
+            <a id="AlreadyUSer" href="{% url 'Register' %}">New User?</a>
+  
+        </div>
+
+    </div>
+</div>
+
+<script>
+function handleLoginRedirect(value) {
+    if (value === "student") {
+        window.location.href = "{% url 'StudentLogin' %}";
+    } else if (value === "admin") {
+        window.location.href = "{% url 'AdminLogin' %}";
+    }
+}
+</script>
+{% endblock %}

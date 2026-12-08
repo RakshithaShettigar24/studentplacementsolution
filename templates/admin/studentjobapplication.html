@@ -1,0 +1,253 @@
+{% extends 'AdminHome.html' %}
+{% load static %}
+{% load custom_tags %}
+
+{% block title %}Admin-Job Applications{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">Student Applications</h2>
+
+{% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+ {% endif %}
+
+<table id="studentsJobApplications" class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Student</th>
+            <th>Company</th>
+            <th>ROLE</th>
+            <th>Branch</th>
+            <th>CGPA</th>
+            <th>Status</th>
+            <th>Round Progress</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for app in applications %}
+        <tr>
+            <td>{{ app.student.name_first }} {{ app.student.name_last }}</td>
+            <td>{{ app.job.name }}</td>
+            <td>{{ app.job.role }}</td>
+            <td>{{ app.student.branch }}</td>
+            <td>{{ app.student.cgpa }}</td>
+            <td>
+                {% if app.status == "PLACED" %}
+                <span class="badge bg-success">PLACED</span>
+                {% elif app.status == "REJECTED" %}
+                <span class="badge bg-danger">REJECTED</span>
+                {% else %}
+                <span class="badge bg-info">{{ app.status }}</span>
+                {% endif %}
+            </td>
+            <td>
+                {% with rounds=application_rounds|get_item:app.application_id %}
+                {% if rounds %}
+                {% for round in rounds %}
+                <div class="mb-1">
+                    <small>
+                        <strong>Round {{ round.job_round.round_no }}:</strong>
+                        {% if round.status == 'pending' %}
+                        <span class="badge bg-warning">Pending</span>
+                        {% elif round.status == 'passed' %}
+                        <span class="badge bg-success">Passed</span>
+                        {% elif round.status == 'failed' %}
+                        <span class="badge bg-danger">Failed</span>
+                        {% elif round.status == 'scheduled' %}
+                        <span class="badge bg-info">Scheduled</span>
+                        {% else %}
+                        <span class="badge bg-secondary">{{ round.status|title }}</span>
+                        {% endif %}
+                        <button class="btn btn-sm btn-outline-secondary ms-1" data-bs-toggle="modal"
+                            data-bs-target="#roundModal{{ round.application_round_id }}">
+                            Update
+                        </button>
+                    </small>
+                </div>
+                {% endfor %}
+                {% else %}
+                <small class="text-muted">No rounds yet</small>
+                {% endif %}
+                {% endwith %}
+            </td>
+            <td>
+                <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal"
+                    data-bs-target="#statusModal{{ app.application_id }}">
+                    Update Status
+                </button>
+            </td>
+        </tr>
+
+        <div class="modal fade" id="statusModal{{ app.application_id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+
+                    <form method="post" action="{% url 'UpdateApplicationStatus' app.application_id %}">
+                        {% csrf_token %}
+
+                        <div class="modal-header">
+                            <h5 class="modal-title">Update Application Status</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <div class="modal-body">
+
+                            <p><strong>Student:</strong> {{ app.student.name_first }} {{ app.student.name_last }}</p>
+                            <p><strong>Job:</strong> {{ app.job.name }}</p>
+
+                            <label class="form-label mt-2">Application Status</label>
+                            <select name="status" class="form-select">
+
+                                {% if app.status == "APPLIED" %}
+                                   <option value="APPLIED" selected>APPLIED</option>
+                                   <option value="SHORTLISTED">SHORTLISTED</option>
+                                   <option value="REJECTED">REJECTED</option>
+                                {% elif app.status == "REJECTED" %}
+                                   <option value="SHORTLISTED">SHORTLISTED</option>
+                                   <option value="REJECTED" selected>REJECTED</option>
+                                {% elif app.status == "SHORTLISTED" %}
+                                   <option value="SHORTLISTED" selected>SHORTLISTED</option>
+                                   <option value="REJECTED">REJECTED</option>
+                                {% elif app.status == "PLACED" %}
+                                   <option value="PLACED" selected>PLACED</option>
+                                {% endif %}
+
+                            </select>
+
+                            {% if app.status == "SHORTLISTED" %}
+                            <hr>
+                            <label class="form-label">Interview Date</label>
+                            <input type="datetime-local" name="interview_date" class="form-control">
+                           
+                            <label class="form-label mt-2">Comments</label>
+                            <textarea name="comments" class="form-control"></textarea>
+                            {% endif %}                                                        
+
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-sm btn-secondary" data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+                            {% if round.status != "failed" %}
+                            <button class="btn btn-sm btn-outline-primary ms-1" data-bs-toggle="modal"
+                                data-bs-target="#roundModal{{ round.application_round_id }}">
+                                Update
+                            </button>
+                            {% else %}
+                            <span class="badge bg-secondary ms-1">Closed</span>
+                            {% endif %}
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+
+        {% with rounds=application_rounds|get_item:app.application_id %}
+        {% for round in rounds %}
+        <div class="modal fade" id="roundModal{{ round.application_round_id }}" tabindex="-1">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+
+                    <form method="post" action="{% url 'UpdateRoundStatus' round.application_round_id %}">
+                        {% csrf_token %}
+
+                        <div class="modal-header">
+                            <h5 class="modal-title">Update Round {{ round.job_round.round_no }} Status</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <p><strong>Student:</strong> {{ app.student.name_first }} {{ app.student.name_last }}</p>
+                            <p><strong>Job:</strong> {{ app.job.name }}</p>
+                            <p><strong>Round:</strong> {{ round.job_round.title }} - {{ round.job_round.description }}
+                            </p>
+
+                            <label class="form-label mt-2">Round Status</label>
+                            <select name="status" class="form-select" required>
+
+                                {% if round.status == "pending" or round.status == "scheduled" %}
+                                <option value="scheduled" {% if round.status == "scheduled" %}selected{% endif %}>
+                                    Scheduled
+                                </option>
+                                <option value="passed">Passed</option>
+                                <option value="failed">Failed</option>
+
+                                {% elif round.status == "passed" %}
+                                <option value="passed" selected>Passed</option>
+
+                                {% elif round.status == "failed" or app.status == "SHORTLISTED" %}
+                                <option value="failed" selected>Failed</option>
+                                <option value="passed">Passed</option>
+                                {% endif %}
+
+                            </select>
+
+                            <!-- <label class="form-label mt-2">Attended</label>
+                            <select name="attended" class="form-select">
+                                <option value=""></option>
+                                <option value="true" {% if round.attended == True %}selected{% endif %}>
+                                    Yes
+                                </option>
+                                <option value="false" {% if round.attended == False %}selected{% endif %}>
+                                    No
+                                </option>
+                            </select> -->
+
+                            <!-- <label class="form-label mt-2">Comments</label>
+                            <textarea name="comments" class="form-control" rows="3">{{ round.comments }}</textarea> -->
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                                Cancel
+                            </button>
+                            <button type="submit" class="btn btn-primary">
+                                Update Round Status
+                            </button>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+        {% endwith %}
+
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    $('#studentsJobApplications').DataTable({
+        pageLength: 10,
+        lengthChange: false,
+        ordering: true,
+        pagination:true,
+        responsive: true
+    });
+});
+</script>
+
+{% endblock %}

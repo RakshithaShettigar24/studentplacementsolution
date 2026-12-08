@@ -1,0 +1,24 @@
+/* Navbar link base */
+.navbar .nav-link {
+    color: #f4efef !important;
+    font-weight: 500;
+    padding: 6px 12px;
+    margin: 0 4px;
+    position: relative;
+    transition: color 0.3s ease;
+}
+
+/* Hover effect */
+.nav-link:hover {
+    color: #655c5c;
+    border-radius: 1px 5px;
+    background-color: rgb(119, 157, 195);
+}
+
+/* Active color */
+.navbar .nav-link.active {
+    color: #655c5c;
+    border-radius: 1px 5px;
+    background-color: rgb(97, 168, 239);
+}
+

@@ -1,0 +1,25 @@
+{% extends 'index.html' %}
+{% block title %}Student Home{% endblock %}
+
+{% block role_navbar %}
+<li class="nav-item">
+    <a class="nav-link {% if active_menu == 'dashboard' %}active{% endif %}" href="{% url 'StudentDashboard' %}">Dashboard</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link {% if active_menu == 'jobs' %}active{% endif %}" href="{% url 'StudentJobList' %}">Jobs</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link {% if active_menu == 'applications' %}active{% endif %}" href="{% url 'StudentApplications' %}">Applications</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link {% if active_menu == 'placements' %}active{% endif %}" href="{% url 'StudentPlacements' %}">Placements</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link {% if active_menu == 'profile' %}active{% endif %}" href="{% url 'StudentProfile' %}">Profile</a>
+</li>
+
+{% endblock %}
+
+{% block content %}
+<h3>Welcome Student</h3>
+{% endblock %}

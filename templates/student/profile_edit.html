@@ -1,0 +1,115 @@
+{% extends 'StudentHome.html' %}
+
+{% block title %}Edit Profile{% endblock %}
+
+{% block extra_css %}
+<style>
+    label {
+        font-weight: 600;
+    }
+
+    .readonly{
+        background-color: rgb(223, 228, 228);
+    }
+    .clearable-file-input .clear {
+        display: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-warning">
+            <h5 class="mb-0">Edit Student Profile</h5>
+        </div>
+
+        <div class="card-body">
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+
+                <!-- Row 1 -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.rollno.label_tag }}
+                        {{ form.rollno }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.name_first.label_tag }}
+                        {{ form.name_first }}
+                    </div>
+                </div>
+
+                <!-- Row 2 -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.name_last.label_tag }}
+                        {{ form.name_last }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.email.label_tag }}
+                        {{ form.email }}
+                    </div>
+                </div>
+
+                <!-- Row 3 -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.phone.label_tag }}
+                        {{ form.phone }}
+                    </div>
+                    <div class="col-md-6">
+                         Section:
+                        {{ form.student_class }}
+                    </div>
+                </div>
+
+                <!-- Row 4 -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.year.label_tag }}
+                        {{ form.year }}
+                    </div>
+                    <div class="col-md-6">
+                        {{ form.branch.label_tag }}
+                        {{ form.branch }}
+                    </div>
+                </div>
+
+                <!-- Row 5 -->
+                <div class="row mb-3">
+                    <div class="col-md-6">
+                        {{ form.cgpa.label_tag }}
+                        {{ form.cgpa }}
+                    </div>
+                </div>
+
+                <!-- Skills (full width) -->
+                <div class="mb-3">
+                    {{ form.skills.label_tag }}
+                    {{ form.skills }}
+                </div>
+
+                <!-- Resume (full width) -->
+                <div class="mb-4">
+                    Resume:
+                    {{ form.resume }}
+                </div>
+
+                <!-- Buttons -->
+                <div class="text-end">
+                    <a href="{% url 'StudentProfile' %}" class="btn btn-secondary btn-sm">
+                        Cancel
+                    </a>
+                    <button type="submit" class="btn btn-success btn-sm ms-2">
+                        Save Changes
+                    </button>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

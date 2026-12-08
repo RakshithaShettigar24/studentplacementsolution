@@ -1,0 +1,123 @@
+{% extends 'StudentHome.html' %}
+{% load static %}
+{% load custom_tags %}
+
+{% block title %}Student-Jobs{% endblock %}
+
+{% block extra_css %}
+
+    <style>
+        /* Compact dropdown menu */
+    .dropdown-menu {
+        min-width: auto !important;
+        padding: 4px 0;
+    }
+
+    /* Compact dropdown items */
+    .dropdown-item {
+        padding: 6px 12px;
+        white-space: nowrap;
+    }
+
+    /* Icon spacing */
+    .dropdown-item i {
+        width: 18px;
+        text-align: center;
+    }
+    </style>
+{% endblock %}
+
+{% block content %}
+
+ {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+ {% endif %}
+
+<!-- <div class="d-flex justify-content-between mb-3">
+    <a href="{% url 'AdminJobAdd' %}" class="btn btn-primary btn-sm">
+        <i class="fas fa-plus"></i> Add Job
+    </a>
+</div> -->
+
+<table id="jobsTable" class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Company</th>
+            <th>Role</th>
+            <!-- <th>Salary</th> -->
+            <th>Eligibility</th>
+            <th>Location</th>
+            <!-- <th>End_Date</th> -->
+            <!-- <th>No Of Rounds</th> -->
+            <th>Applied Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for job in jobs %}
+        <tr>
+            <td>{{ job.name }}</td>
+            <td>{{ job.role }}</td>
+            <!-- <td>{{ job.salary }}</td> -->
+            <td>{{ job.eligibility }}</td> 
+            <td>{{ job.location }}</td>
+            <!-- <td>{{ job.end_date }}</td> -->
+            <!-- <td>{{ job.no_of_rounds }}</td> -->
+            <!-- ✅ Application Status -->
+            <td>
+                {% if job.job_id in application_map %}
+                    {% with app=application_map|get_item:job.job_id %}
+                        {% if app.status == "PLACED" %}
+                            <span class="badge bg-success">Placed</span>
+                        {% elif app.status == "SHORTLISTED" %}
+                            <span class="badge bg-info">Shortlisted</span>
+                        {% elif app.status == "REJECTED" %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% else %}
+                            <span class="badge bg-warning">{{ app.status }}</span>
+                        {% endif %}
+                    {% endwith %}
+                {% else %}
+                    <span class="badge bg-secondary">Not Applied</span>
+                {% endif %}
+            </td>
+
+            <!-- Actions -->
+            <td>
+                <a class="btn btn-primary btn-sm"
+                href="{% url 'StudentJobView' job.job_id %}">
+                View
+                </a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
+
+
+{% block extra_js %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    $('#jobsTable').DataTable({
+        pageLength: 10,
+        lengthChange: false,
+        ordering: true,
+        pagination:true,
+        responsive: true
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends 'StudentHome.html' %}
+{% load static %}
+
+{% block content %}
+
+<h4>View Job</h4>
+
+<table class="table">
+<tr><th>Company Name</th>
+    <td>{{ job.name }}</td></tr>
+<tr><th>Role</th>
+    <td>{{ job.role }}</td></tr>
+<tr><th>Salary</th>
+    <td>{{ job.salary }}</td></tr>
+<tr><th>Eligibility</th>
+    <td>{{ job.eligibility }}</td></tr>
+<tr><th>Location</th>
+    <td>{{ job.location | default:" " }}</td></tr>
+<tr><th>Start_Date</th>
+    <td>{{ job.start_date }}</td></tr>
+<tr><th>End_Date</th>
+    <td>{{ job.end_date }}</td></tr>
+<!-- <tr><th>Interview_Date</th>
+    <td>{{ job.interview_date }}</td></tr> -->
+<!-- <tr><th>Mode</th>
+    <td>{{ job.mode }}</td></tr> -->
+<tr><th>No_of_Rounds</th>
+    <td>{{ job.no_of_rounds }}</td></tr>
+<tr><th>No_of_Vacancies</th>
+    <td>{{ job.no_of_vacancies }}</td></tr>
+</table>
+
+<div class="d-flex">
+    <a href="{% url 'StudentJobList' %}" class="btn btn-secondary me-3">Back</a>
+    {% if is_applied %}
+        <button class="btn btn-primary" disabled>
+            Already Applied
+        </button>
+    {% else %}
+        <a href="{% url 'StudentJobApply' job.job_id %}"
+           class="btn btn-success">
+           Apply for this job
+        </a>
+    {% endif %}
+</div>
+{% endblock %}

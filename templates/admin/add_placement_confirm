@@ -1,0 +1,35 @@
+{% extends 'AdminHome.html' %}
+
+{% block content %}
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">Confirm Placement</h5>
+        </div>
+
+        <div class="card-body">
+
+            <p>
+                Are you sure you want to mark
+                <strong>{{ interview.student.name_first }}</strong>
+                as <strong>PLACED</strong> for
+                <strong>{{ interview.job.name }}</strong>?
+            </p>
+
+            <form method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-success">
+                    Confirm Placement
+                </button>
+                <a href="{% url 'AdminPlacements' %}"
+                   class="btn btn-secondary ms-2">
+                    Cancel
+                </a>
+            </form>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

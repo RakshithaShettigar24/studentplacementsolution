@@ -1,0 +1,97 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Placement System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'font-awesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    {% block extra_css %} {% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container-fluid px-3">
+
+    <!-- FLEX WRAPPER -->
+    <div class="d-flex align-items-center justify-content-between w-100">
+
+      <!-- LEFT : LOGO + TITLE -->
+      <div class="d-flex align-items-center overflow-hidden">
+        <img src="{% static 'images/logo2.png' %}"
+             alt="Logo"
+             style="height:52px;width:100px"
+             class="me-2">
+
+        <!-- Hide long title on very small screens -->
+        <span class="navbar-brand fw-bold mb-0 text-truncate d-none d-sm-inline"
+              style="max-width:320px;">
+          Placement Management System
+        </span>
+      </div>
+
+      <!-- RIGHT : NOTIFICATION + USER -->
+      <div class="d-flex align-items-center gap-3">
+
+        <!-- Notification -->
+        <!-- <a href="#" class="text-white position-relative">
+          <i class="fas fa-bell fa-lg"></i>
+          <span class="position-absolute top-0 start-100 translate-middle
+                       badge rounded-pill bg-danger"
+                style="font-size:10px;padding:3px 6px;">
+            3
+          </span>
+        </a> -->
+
+        <!-- User Dropdown -->
+        <div class="dropdown">
+          <a class="text-white dropdown-toggle text-decoration-none"
+             href="#"
+             role="button"
+             data-bs-toggle="dropdown">          
+            <i class="fas fa-user-circle fa-lg"></i>
+            <!-- <span class="d-none d-md-inline ms-1">Sign Out</span> -->
+          </a>
+
+          <ul class="dropdown-menu dropdown-menu-end">
+            <!-- <li><a class="dropdown-item" href="#">Help</a></li> -->
+            <li><a class="dropdown-item" href="{% url 'UpdatePassword' %}">Update Password</a></li>
+            <li><hr class="dropdown-divider"></li>
+            <li><a class="dropdown-item text-danger" href="{% url 'LogOut' %}">Logout</a></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= SECOND NAVBAR (DYNAMIC) ================= -->
+<nav class="navbar navbar-expand-lg navbar-light border-bottom" style="background-color: #9ac7e2;">
+    <div class="container-fluid fs-5">
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#roleNavbar">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="roleNavbar">
+            <ul class="navbar-nav">
+                {% block role_navbar %}
+                <!-- Student/Admin menu will come here -->
+                {% endblock %}
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- ================= MAIN CONTENT ================= -->
+<div class="container-fluid my-2">
+    
+    {% block content %}{% endblock %}
+</div>
+<script src="{% static 'bootstrap/bootstrap.bundle.min.js' %}"></script>
+
+{% block extra_js %}{% endblock %}
+</body>
+</html>

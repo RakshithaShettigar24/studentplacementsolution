@@ -1,0 +1,100 @@
+{% extends 'StudentHome.html' %}
+{% load static %}
+
+{% block title %}Student Profile{% endblock %}
+
+{% block content %}
+{% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+ {% endif %}
+<div class="container">
+
+    <div class="card shadow-sm">
+        <div class="card-header bg-primary text-white">
+            <h5 class="mb-0">Student Profile</h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row mb-3">
+                <div class="col-md-3 fw-bold">Roll No</div>
+                <div class="col-md-9">{{ student.rollno }}</div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3 fw-bold">Name</div>
+                <div class="col-md-9">
+                    {{ student.name_first }} {{ student.name_last }}
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3 fw-bold">Email</div>
+                <div class="col-md-9">{{ student.email }}</div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3 fw-bold">Phone</div>
+                <div class="col-md-9">{{ student.phone }}</div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3 fw-bold">College</div>
+                <div class="col-md-9">{{ student.college.name }}</div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3 fw-bold">Branch</div>
+                <div class="col-md-9">{{ student.branch }}</div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3 fw-bold">Section</div>
+                <div class="col-md-9">{{ student.student_class }}</div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3 fw-bold">Year</div>
+                <div class="col-md-9">{{ student.year }}</div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3 fw-bold">CGPA</div>
+                <div class="col-md-9">{{ student.cgpa }}</div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-3 fw-bold">Skills</div>
+                <div class="col-md-9">{{ student.skills }}</div>
+            </div>
+
+            <!-- <div class="row mb-4">
+                <div class="col-md-3 fw-bold">Resume</div>
+                <div class="col-md-9">
+                    {% if student.resume %}
+                        <a href="{{ student.resume.url }}" target="_blank"
+                           class="btn btn-outline-primary btn-sm">
+                            Download Resume
+                        </a>
+                    {% else %}
+                        <span class="text-muted">Not uploaded</span>
+                    {% endif %}
+                </div>
+            </div> -->
+
+            <div class="text-end">
+                <a href="{% url 'StudentEditProfile' %}" class="btn btn-warning btn-sm">
+                    Edit Profile
+                </a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

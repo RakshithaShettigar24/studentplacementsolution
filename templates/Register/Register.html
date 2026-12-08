@@ -1,0 +1,388 @@
+{% extends 'loginlayout.html' %}
+{% load static %}
+
+{% block title %}Register{% endblock %}
+
+{% block extra_css %}
+<style>
+    body {
+        background: url("{% static 'images/register.png' %}") no-repeat center center fixed;
+        background-size: cover;
+    }
+
+    .register-wrapper {
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 10px;
+    }
+
+    .register-card {
+        background-color: #1f6bb8;
+        padding: 35px;
+        border-radius: 12px;
+        width: 100%;
+        max-width: 700px;
+        box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+    }
+
+    .form-label {
+        color: #ebeef1;
+        font-weight: 500;
+    }
+
+    .form-control, .form-select {
+        background-color: #e4e5e8;
+        border: 1px solid #374151;
+        color: #3c3e40;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: #0d6efd;
+        box-shadow: none;
+        color: #3c3e40;
+    }
+
+    .btn-register {
+        background-color: #0d6efd;
+        border: none;
+        font-weight: 500;
+        color: #ffffff;
+    }
+
+    .btn-register:hover {
+        background-color: #0b5ed7;
+        color: #ffffff;
+    }
+
+    .hidden {
+        display: none;
+    }
+
+     .login-links a {
+        color: #e1e4e9;
+        font-size: 14px;
+        text-decoration: none;
+    }
+
+    .login-links a:hover {
+        color: #fffbfb;
+        text-decoration: underline;
+    }
+
+    .required-field
+    {
+        color :rgb(245, 65, 65);
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="register-wrapper">
+    <div class="register-card">
+
+        <h3 class="text-center text-white mb-4">Registration</h3>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post" action="{% url 'Register' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div id="step1Error" class="alert alert-danger d-none"></div>
+
+            <!-- STEP 1 : PROFILE DETAILS -->
+            <div id="step1">
+                <div class="mb-3 d-none">
+                    <label class="form-label">Register As</label>
+                    <select class="form-select" name="user_type" id="userType" onchange="toggleFields()">
+                        <!-- <option value="">-- Select Role --</option>
+                        <option value="admin">Admin</option> -->
+                        <option value="student" selected>Student</option>
+                    </select>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Roll Number <span class="required-field">*</span></label>
+                        <input type="text" name="roll_no" id="roll_no" class="form-control" required>
+                    </div>
+                     
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">College <span class="required-field">*</span></label>  
+                                <select name="college" class="form-select" required>
+                                <option value="">-- Select College --</option>
+                                {% for college in colleges %}
+                                    <option value="{{ college.college_id }}" selected>{{ college.name }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                   
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">First Name <span class="required-field">*</span></label>
+                        <input type="text" name="first_name" id="first_name" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" name="last_name" id="last_name" class="form-control">
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Email <span class="required-field">*</span></label>
+                        <input type="email" name="email" id="email" class="form-control" required>
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label">Phone <span class="required-field">*</span></label>
+                        <input type="text" name="phone" id="phone" class="form-control" required>
+                    </div>
+                </div>
+
+                <!-- ADMIN -->
+                <div id="adminFields" class="hidden">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Role</label>
+                            <input type="text" name="admin_role" class="form-control">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Stream</label>
+                            <input type="text" name="stream" class="form-control">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- STUDENT -->
+                <div id="studentFields" class="">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Section</label>
+                            <input type="text" placeholder="A,B,C.." name="student_class" id="student_class" class="form-control">
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Academic Year <span class="required-field">*</span></label>
+                            <input type="text" name="year" id="year" class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Branch <span class="required-field">*</span></label>
+                            <input type="text" name="branch" id="branch" class="form-control" required>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">CGPA <span class="required-field">*</span></label>
+                            <input type="number" step="0.1" min="1.00" max="10.00" name="cgpa" id="cgpa" class="form-control" required>
+                        </div>
+
+                        <div class="col-md-12 mb-3">
+                            <label class="form-label">Resume <span class="required-field">*</span></label>
+                            <input type="file" name="resume" id="resume" class="form-control">
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Skills <span class="required-field">*</span></label>
+                            <textarea name="skills" id="skills" placeholder="Type Python,React etc.." class="form-control" rows="1" required></textarea>
+                        </div>
+
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Address <span class="required-field">*</span></label>
+                            <textarea name="address" id="address" class="form-control" rows="1" required></textarea>
+                        </div>
+
+                    </div>
+                </div>
+
+                <div class="d-grid">
+                    <button type="button" class="btn btn-primary" onclick="goToStep2()">Next</button>
+                </div>
+            </div>
+
+            <!-- STEP 2 : LOGIN CREDENTIALS -->
+            <div id="step2" class="hidden">
+
+               <h5 class="mb-3 text-white">Create Login Credentials</h5>
+
+                <div class="mb-3">
+                    <label class="form-label">Username <span class="required-field">*</span></label>
+                    <input type="text" class="form-control" name="username" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Password <span class="required-field">*</span></label>
+                    <input type="password" class="form-control" id="password" name="password" required>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Confirm Password <span class="required-field">*</span></label>
+                    <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <button type="button" class="btn btn-secondary" onclick="goBack()">
+                        Back
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        Register
+                    </button>
+                </div>
+            </div>
+        </form>
+
+         <div class="login-links text-center text-dark mt-3">
+            <a id="AlreadyUSer" href="{% url 'StudentLogin' %}">Already User?</a>
+        </div>
+    </div>
+</div>
+
+<script>
+    function toggleFields() {
+        const userType = document.getElementById('userType').value;
+        document.getElementById('adminFields').style.display = userType === 'admin' ? 'block' : 'none';
+        document.getElementById('studentFields').style.display = userType === 'student' ? 'block' : 'none';
+    }
+
+    function AlreadyUSer()
+    {
+        const userType = document.getElementById('userType').value;
+        if(userType=='admin')
+        {
+           document.getElementById('AlreadyUSer').href='AdminLogin';   
+        }
+        else if(userType=='student')
+        {
+           document.getElementById('AlreadyUSer').href='StudentLogin';   
+        }
+        else if(userType=='')
+        {
+            alert("Please select user type for login(Admin/Student)");
+        }
+    }
+
+    function showStep1Error(message) {
+        const errorDiv = document.getElementById("step1Error");
+        errorDiv.innerText = message;
+        errorDiv.classList.remove("d-none");
+    }
+
+    function clearStep1Error() {
+        const errorDiv = document.getElementById("step1Error");
+        errorDiv.innerText = "";
+        errorDiv.classList.add("d-none");
+    }
+
+    function goToStep2() {
+      //  alert('step2');
+        clearStep1Error();
+
+        const roll_no=document.getElementById("roll_no")?.value.trim();
+        const firstName = document.getElementById("first_name")?.value.trim();
+        const phone     = document.getElementById("phone")?.value.trim();
+        const cgpa      = document.getElementById("cgpa")?.value.trim();
+        const email     = document.getElementById("email")?.value.trim();
+        const branch      = document.getElementById("branch")?.value.trim();
+        const year     = document.getElementById("year")?.value.trim();
+        const skills     = document.getElementById("skills")?.value.trim();
+        const address = document.getElementById('address')?.value.trim();
+
+        const nameRegex = /^[A-Za-z]+$/;
+        
+        if(!roll_no)
+        {
+            showStep1Error("Roll Number is required.");
+            return;
+        }    
+        
+        if(!firstName)
+        {
+            showStep1Error("First name is required.");
+            return;
+        }
+
+        if(!phone){
+            showStep1Error("Phone number is required.");
+            return;
+        }
+            
+        if(!cgpa){
+            showStep1Error("CGPA is required.");
+            return;
+        }
+            
+        if(!email){
+            showStep1Error("Email is required.");
+            return;
+        }     
+
+        if(!branch){
+            showStep1Error("Branch is required.");
+            return;
+        }
+
+        if(!year){
+            showStep1Error("Academic Year is required.");
+            return;
+        }
+
+        if(!skills){
+            showStep1Error("Skills is required.");
+            return;
+        }
+
+        if(!address){
+            showStep1Error("Address is required.");
+            return;
+        }
+
+        if (!firstName || !nameRegex.test(firstName)) {
+            showStep1Error("First name must contain alphabets only.");
+            return;
+        }
+
+        if (!/^\d{10}$/.test(phone)) {
+            showStep1Error("Phone number must be exactly 10 digits.");
+            return;
+        }
+
+        if (cgpa) {
+            const cgpaVal = parseFloat(cgpa);
+            if (isNaN(cgpaVal) || cgpaVal < 1.0 || cgpaVal > 10.0) {
+                showStep1Error("CGPA must be a number between 1.0 and 10.0.");
+                return;
+            }
+        }
+
+        if (!email || !email.includes("@")) {
+            showStep1Error("Enter a valid email address.");
+            return;
+        }
+
+        // ✅ Passed validation → go to Step 2
+        document.getElementById("step1").classList.add("hidden");
+        document.getElementById("step2").classList.remove("hidden");
+    }
+
+    function goBack() {
+        // const password     = document.getElementById("password")?.value.trim();
+        // const confirm_password     = document.getElementById("confirm_password")?.value.trim();
+
+        // if(password!==confirm_password)
+        // {
+        //     showStep1Error("Passwords do not match");
+        //     return;
+        // }    
+        
+        document.getElementById("step2").classList.add("hidden");
+        document.getElementById("step1").classList.remove("hidden");
+    }
+</script>
+{% endblock %}

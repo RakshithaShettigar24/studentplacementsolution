@@ -1,0 +1,28 @@
+{% extends 'index.html' %}
+{% block title %}Admin Home{% endblock %}
+
+{% block role_navbar %}
+<li class="nav-item">
+    <a class="nav-link {% if active_menu == 'dashboard' %}active{% endif %}" href="{% url 'AdminDashboard' %}">Dashboard</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link {% if active_menu == 'students' %}active{% endif %}" href="{% url 'AdminStudentList' %}">Students</a>
+</li>
+<li class="nav-item">
+    <a class="nav-link {% if active_menu == 'jobs' %}active{% endif %}" href="{% url 'AdminJobList' %}">Jobs</a>
+</li>
+<li class="nav-item">
+   <a href="{% url 'AdminApplications' %}" class="nav-link {% if active_menu == 'applications' %}active{% endif %}">Applications</a>
+</li>
+
+<li class="nav-item">
+    <a href="{% url 'AdminPlacements' %}" class="nav-link {% if active_menu == 'placements' %}active{% endif %}">Placements</a>
+</li>
+<!-- <li class="nav-item">
+    <a class="nav-link" href="#">Reports</a>
+</li> -->
+{% endblock %}
+<!-- 
+{% block content %}
+<h3>Welcome Admin</h3>
+{% endblock %} -->

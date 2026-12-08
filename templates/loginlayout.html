@@ -1,0 +1,46 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Placement System{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'bootstrap/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'font-awesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/index.css' %}">
+    <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+<nav class="navbar navbar-dark bg-dark">
+  <div class="container-fluid px-3">
+
+    <!-- FLEX WRAPPER -->
+    <div class="d-flex align-items-center justify-content-between w-100">
+
+      <!-- LEFT : LOGO + TITLE -->
+      <div class="d-flex align-items-center overflow-hidden">
+        <img src="{% static 'images/logo2.png' %}"
+             alt="Logo"
+             style="height:52px;width:100px"
+             class="me-2">
+
+        <!-- Hide long title on very small screens -->
+        <span class="navbar-brand fw-bold mb-0 text-truncate d-none d-sm-inline"
+              style="max-width:320px;">
+          Placement Management System
+        </span>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ================= MAIN CONTENT ================= -->
+<div class="container">
+    {% block content %}{% endblock %}
+</div>
+<script src="{% static 'bootstrap/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'jquery/jquery-4.0.0.min.js' %}"></script>
+</body>
+</html>

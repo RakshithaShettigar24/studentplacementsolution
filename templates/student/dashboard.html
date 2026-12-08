@@ -1,0 +1,153 @@
+{% extends 'StudentHome.html' %}
+{% load static %}
+
+{% block content %}
+
+<h3 class="mb-1">
+    Welcome, {{ student.name_first }} 👋
+</h3>
+<p class="text-muted">
+    {{ student.branch }} | CGPA: {{ student.cgpa }}
+</p>
+
+<!-- METRIC CARDS -->
+<div class="row g-4 mt-3">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-start border-primary border-4">
+            <div class="card-body">
+                <h6 class="text-muted">Available Jobs</h6>
+                <h2 class="fw-bold">{{ total_jobs }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-start border-secondary border-4">
+            <div class="card-body">
+                <h6 class="text-muted">Applications</h6>
+                <h2 class="fw-bold">{{ applications }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-start border-warning border-4">
+            <div class="card-body">
+                <h6 class="text-muted">Upcoming Interviews</h6>
+                <h2 class="fw-bold">{{ shortlisted_count }}</h2>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm border-start border-success border-4">
+            <div class="card-body">
+                <h6 class="text-muted">Placement Status</h6>
+
+                {% if placements %}
+                    <h4 class="fw-bold text-success">Placed In 🎉</h4>
+
+                    {% for placement in placements %}
+                        <small>{{ placement.company_name }}</small>
+                        {% if not forloop.last %}, {% endif %}
+                    {% endfor %}
+
+                {% else %}
+                    <h4 class="fw-bold text-secondary">In Progress</h4>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<hr class="my-4">
+
+<!-- CHART -->
+<div class="row mt-4">
+
+     <!-- LEFT: BAR CHART -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">
+                Your Placement Stats
+            </div>
+            <div class="card-body">
+                <canvas id="placementChart" height="220"></canvas>
+            </div>
+        </div>
+    </div> 
+
+    <!-- RIGHT: ACTIVITY FEED -->
+    <div class="col-md-6">
+        <div class="card shadow-sm h-100">
+            <div class="card-header fw-bold">
+                Quick Links
+            </div>
+
+            <div class="card-body">
+                <div class="col-md-4 py-3">
+                    <a href="{% url 'StudentJobList' %}" class="btn btn-info w-100">
+                        Browse Jobs
+                    </a>
+                </div>
+                <div class="col-md-4 py-3">
+                    <a href="{% url 'StudentApplications' %}" class="btn btn-primary w-100">
+                        Track Applications
+                    </a>
+                </div>
+                <div class="col-md-4 py-3">
+                    <a href="{% url 'StudentProfile' %}" class="btn btn-success w-100">
+                        Update Profile
+                    </a>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- CHART JS -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const ctx = document.getElementById('placementChart').getContext('2d');
+
+new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: ['Applied', 'Shortlisted', 'Placed','Rejected'],
+        datasets: [{
+            data: [
+                {{ applied_count }},
+                {{ shortlisted_count }},
+                {{ placement_count }},
+                {{rejected_count}},
+            ],
+            backgroundColor: ['#0d6efd', '#ffc107', '#198754','#f62424'],
+            borderRadius: 6,
+            barThickness: 40
+        }]
+    },
+    options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+            legend: { display: false }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                max:5,
+                ticks: { precision: 0,
+                    stepSize: 1,
+                 }
+            }
+        }
+    }
+});
+
+</script>
+
+{% endblock %}

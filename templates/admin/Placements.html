@@ -1,0 +1,67 @@
+{% extends 'AdminHome.html' %}
+{% load static %}
+
+{% block title %}Admin-Placed Students{% endblock %}
+
+{% block content %}
+
+<h2 class="mb-4">Placed Students</h2>
+
+<table id="studentPlacements" class="table table-bordered table-striped">
+    <thead class="table-dark">
+        <tr>
+            <th>Student</th>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Location</th>
+            <th>Package</th>
+            <!-- <th>Status</th> -->
+            <!-- <th>Placed On</th> -->
+        </tr>
+    </thead>
+
+    <tbody>
+        {% for p in placements %}
+        <tr>
+            <td>{{ p.student.name_first }} {{ p.student.name_last }}</td>
+            <td>{{ p.job.name }}</td>
+            <td>{{ p.job.role }}</td>
+            <td>{{ p.job.location }}</td>
+            <td>₹ {{ p.package }}</td>
+            <!-- <td>
+                <span class="badge bg-success">{{ p.status }}</span>
+            </td> -->
+            <!-- <td>{{ p.placement_date|date:"d M Y" }}</td> -->
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6" class="text-center">
+                No students placed yet
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    $('#studentPlacements').DataTable({
+        pageLength: 10,
+        lengthChange: false,
+        ordering: true,
+        pagination:true,
+        responsive: true
+    });
+});
+</script>
+
+{% endblock %}

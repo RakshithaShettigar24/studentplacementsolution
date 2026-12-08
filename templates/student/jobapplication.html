@@ -1,0 +1,84 @@
+{% extends 'StudentHome.html' %}
+{% load static %}
+
+{% block title %}Student-Job Applications{% endblock %}
+
+{% block content %}
+{% if messages %}
+            {% for message in messages %}
+                <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+ {% endif %}
+
+{% if applications %}
+<table id="jobApplications"  class="table table-bordered table-striped">
+    <thead>
+        <tr>
+            <th>Company</th>
+            <th>Role</th>
+            <th>Salary</th>
+            <th>Status</th>
+            <!-- <th>Applied</th> -->
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for app in applications %}
+        <tr>
+            <td>{{ app.job.name }}</td>
+            <td>{{ app.job.role }}</td>
+            <td>{{ app.job.salary }}</td>
+            <td>
+                {% if app.status == 'APPLIED' %}
+                    <span class="badge bg-warning">{{app.status}}</span>
+                {% elif app.status == 'PLACED' %}
+                    <span class="badge bg-success">{{app.status}}</span>
+                {% elif app.status == 'failed' or app.status == 'REJECTED' %}
+                    <span class="badge bg-danger">{{app.status}}</span>
+                {% elif app.status == 'scheduled' %}
+                    <span class="badge bg-info">{{app.status}}</span>
+                {% elif app.status == 'shortlisted' %}
+                    <span class="badge bg-info">{{app.status}}</span>
+                {% else %}
+                    <span class="badge bg-secondary">{{ app.status }}</span>
+                {% endif %}
+            </td>
+            <td>
+                <a href="{% url 'ApplicationRounds' app.application_id %}" class="btn btn-primary btn-sm">View Rounds</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>You have not applied for any jobs yet.</p>
+{% endif %}
+
+<a href="{% url 'StudentJobList' %}" class="btn btn-info mt-3">Explore Jobs</a>
+
+
+{% endblock %}
+
+{% block extra_js %}
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css">
+
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+$(document).ready(function () {
+    $('#jobApplications').DataTable({
+        pageLength: 10,
+        lengthChange: false,
+        ordering: true,
+        pagination:true,
+        responsive: true
+    });
+});
+</script>
+
+{% endblock %}

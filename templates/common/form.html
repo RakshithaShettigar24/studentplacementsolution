@@ -1,0 +1,30 @@
+{% extends 'AdminHome.html' %}
+{% load custom_tags %}
+
+{% block content %}
+
+<h4>{{ title }}</h4>
+
+<form method="post">
+    {% csrf_token %}
+
+    {% for field in fields %}
+    <div class="row mb-2">
+        <div class="col-2">
+            <label class="form-label">{{ field|capfirst }}</label>
+        </div>
+        <div class="col-3">
+            <input
+            type="{{ field_meta|dict_get:field }}"
+            name="{{ field }}"
+            class="form-control"
+            value="{% if field_meta|dict_get:field == 'date' %}{{ instance|get_value:field|date:'Y-m-d' }}{% else %}{{ instance|get_value:field }}{% endif %}">
+           </div>
+    </div>
+    {% endfor %}
+
+    <button class="btn btn-primary">Save</button>
+    <a href="javascript:history.back()" class="btn btn-secondary">Cancel</a>
+</form>
+
+{% endblock %}

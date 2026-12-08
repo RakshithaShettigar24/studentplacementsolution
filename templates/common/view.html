@@ -1,0 +1,19 @@
+{% extends 'AdminHome.html' %}
+{% load custom_tags %}
+
+{% block content %}
+
+<h4>{{ title }}</h4>
+
+<table class="table no-bordered w-50">
+    {% for field in fields %}
+    <tr>
+        <th>{{ field|capfirst }}</th>
+        <td>{{ instance|get_value:field }}</td>
+    </tr>
+    {% endfor %}
+</table>
+
+<a href="javascript:history.back()" class="btn btn-secondary">Back</a>
+
+{% endblock %}
